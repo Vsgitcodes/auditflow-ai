@@ -52,3 +52,25 @@ def get_invoice(
         )
 
     return invoice
+
+
+
+@router.get("/engagement/{engagement_id}")
+def get_engagement_invoices(
+    engagement_id: int,
+    db: Session = Depends(get_db)
+):
+    from app.models.invoice import Invoice
+
+    invoices = (
+        db.query(Invoice)
+        .filter(Invoice.engagement_id == engagement_id)
+        .order_by(Invoice.created_at.desc())
+        .all()
+    )
+
+    return {
+        "engagement_id": engagement_id,
+        "total_invoices": len(invoices),
+        "invoices": invoices
+    }
